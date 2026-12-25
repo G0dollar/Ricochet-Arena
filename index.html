@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Balls Go</title>
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <main id="menu">
+      <h1>Balls Go</h1>
+      <p class="sub">Pick two fighters. Weapons aim and fire on their own. You steer and use your ability. First to 2 round wins.</p>
+      <div id="slots">
+        <button class="slot" id="slot0"></button>
+        <div id="vs">VS</div>
+        <button class="slot" id="slot1"></button>
+      </div>
+      <div id="options">
+        <label><input type="checkbox" id="cpu0" /> P1 is CPU</label>
+        <label><input type="checkbox" id="cpu1" checked /> P2 is CPU</label>
+        <label><input type="checkbox" id="touch" /> Touch controls</label>
+        <button id="random">Random picks</button>
+        <button id="start">Fight!</button>
+      </div>
+      <p class="keys"><b>P1</b> W A S D + E &nbsp;·&nbsp; <b>P2</b> Arrow keys + Enter &nbsp;·&nbsp; P or Esc to pause</p>
+      <div id="info"></div>
+      <div id="grid"></div>
+    </main>
+
+    <section id="game" hidden>
+      <div class="pad" data-p="0">
+        <div class="dpad">
+          <button data-p="0" data-k="u" style="grid-area: u">▲</button>
+          <button data-p="0" data-k="l" style="grid-area: l">◀</button>
+          <button data-p="0" data-k="r" style="grid-area: r">▶</button>
+          <button data-p="0" data-k="d" style="grid-area: d">▼</button>
+        </div>
+        <button data-p="0" data-k="ab" class="ab">⚡</button>
+      </div>
+      <canvas id="canvas" width="800" height="500"></canvas>
+      <div class="pad" data-p="1">
+        <div class="dpad">
+          <button data-p="1" data-k="u" style="grid-area: u">▲</button>
+          <button data-p="1" data-k="l" style="grid-area: l">◀</button>
+          <button data-p="1" data-k="r" style="grid-area: r">▶</button>
+          <button data-p="1" data-k="d" style="grid-area: d">▼</button>
+        </div>
+        <button data-p="1" data-k="ab" class="ab">⚡</button>
+      </div>
+      <button id="back">☰ Menu</button>
+      <div id="over" hidden>
+        <h2 id="overText"></h2>
+        <div><button id="rematch">Rematch</button> <button id="change">Change fighters</button></div>
+      </div>
+    </section>
+
+    <script src="scripts/Vec2.js"></script>
+    <script src="scripts/wall.js"></script>
+    <script src="scripts/maps.js"></script>
+    <script src="scripts/characters.js"></script>
+    <script src="scripts/sprites.js"></script>
+    <script src="scripts/game.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

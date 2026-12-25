@@ -4,7 +4,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 // One input slot per player. Keyboard and touch buttons both write here.
 // u/d/l/r are held directions; ab is a one-shot "use ability" flag.
-const input = [0, 1].map(() => ({ u: 0, d: 0, l: 0, r: 0, ab: 0 }));
+const input = [0, 1].map(() => ({ u: 0, d: 0, l: 0, r: 0, ab: 0, jx: 0, jy: 0 }));
 
 class Fighter {
   constructor(def, team) {
@@ -219,7 +219,12 @@ class Game {
   // ---------- control ----------
   humanDir(i) {
     const k = input[i];
-    return new Vec2((k.r ? 1 : 0) - (k.l ? 1 : 0), (k.d ? 1 : 0) - (k.u ? 1 : 0)).normalize();
+    const direction = new Vec2(
+      k.jx + (k.r ? 1 : 0) - (k.l ? 1 : 0),
+      k.jy + (k.d ? 1 : 0) - (k.u ? 1 : 0),
+    );
+    const magnitude = direction.length();
+    return magnitude > 1 ? direction.scale(1 / magnitude) : direction;
   }
 
   ai(i, f, e, dt) {

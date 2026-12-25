@@ -61,10 +61,14 @@ function startGame() {
     $("#overText").textContent = `Player ${winner + 1} (${CHARS[picks[winner]].name}) wins the match!`;
     $("#over").hidden = false;
   });
+  document.querySelectorAll(".pad").forEach((pad) => {
+    pad.hidden = game.cpu[Number(pad.dataset.p)];
+  });
   previousTime = null;
 }
 function toMenu() {
   game = null;
+  document.querySelectorAll(".pad").forEach((pad) => { pad.hidden = false; });
   $("#game").hidden = true;
   $("#menu").hidden = false;
 }
@@ -89,16 +93,74 @@ function onKey(event, down) {
 }
 document.addEventListener("keydown", (e) => onKey(e, true));
 document.addEventListener("keyup", (e) => onKey(e, false));
-window.addEventListener("blur", () => input.forEach((k) => Object.assign(k, { u: 0, d: 0, l: 0, r: 0 })));
+window.addEventListener("blur", () => {
+  input.forEach((keys) =>
+    Object.assign(keys, { u: 0, d: 0, l: 0, r: 0, jx: 0, jy: 0 }),
+  );
+  document.querySelectorAll(".joystick-knob").forEach((knob) => {
+    knob.style.left = "50%";
+    knob.style.top = "50%";
+  });
+});
 
-// ---------- touch buttons (left pad = player 1, right pad = player 2) ----------
-document.querySelectorAll(".pad button").forEach((b) => {
-  const p = +b.dataset.p, k = b.dataset.k;
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); input[p][k] = 1; b.classList.add("down"); });
-  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) {
-    b.addEventListener(ev, () => { if (k !== "ab") input[p][k] = 0; b.classList.remove("down"); });
+// ---------- touch controls ----------
+document.querySelectorAll(".joystick").forEach((joystick) => {
+  const p = Number(joystick.dataset.p);
+  const knob = joystick.querySelector(".joystick-knob");
+  let pointerId = null;
+
+  function setJoystick(event) {
+    const bounds = joystick.getBoundingClientRect();
+    const dx = event.clientX - (bounds.left + bounds.width / 2);
+    const dy = event.clientY - (bounds.top + bounds.height / 2);
+    const maxOffset = bounds.width * 0.3;
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > maxOffset ? maxOffset / distance : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+
+    knob.style.left = `calc(50% + ${x}px)`;
+    knob.style.top = `calc(50% + ${y}px)`;
+    input[p].jx = x / maxOffset;
+    input[p].jy = y / maxOffset;
   }
-  b.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  function resetJoystick() {
+    pointerId = null;
+    input[p].jx = 0;
+    input[p].jy = 0;
+    knob.style.left = "50%";
+    knob.style.top = "50%";
+  }
+
+  joystick.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    if (pointerId !== null) return;
+    pointerId = event.pointerId;
+    joystick.setPointerCapture(pointerId);
+    setJoystick(event);
+  });
+  joystick.addEventListener("pointermove", (event) => {
+    if (event.pointerId === pointerId) setJoystick(event);
+  });
+  joystick.addEventListener("pointerup", (event) => {
+    if (event.pointerId === pointerId) resetJoystick();
+  });
+  joystick.addEventListener("pointercancel", resetJoystick);
+  joystick.addEventListener("lostpointercapture", resetJoystick);
+});
+
+document.querySelectorAll(".pad .ab").forEach((button) => {
+  const p = Number(button.dataset.p);
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    input[p].ab = 1;
+    button.classList.add("down");
+  });
+  for (const eventName of ["pointerup", "pointercancel", "pointerleave"]) {
+    button.addEventListener(eventName, () => button.classList.remove("down"));
+  }
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
 });
 const touchBox = $("#touch");
 const coarse = matchMedia("(pointer: coarse)").matches;
